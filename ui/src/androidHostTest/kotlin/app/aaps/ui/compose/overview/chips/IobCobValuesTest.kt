@@ -1,5 +1,14 @@
 package app.aaps.ui.compose.overview.chips
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
@@ -9,9 +18,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import app.aaps.ui.compose.testing.AapsScreenFixture
+import app.aaps.ui.compose.testing.textProblemOf
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -99,23 +110,98 @@ class IobCobValuesTest {
         compose.onNodeWithContentDescription("COB: 12 g 45 g required").assertExists()
     }
 
-    /** As large as fits, only in sizes of the theme, and two lines at the smallest when even that is too wide. */
+    /**
+     * As large as fits, only in sizes of the theme: a step above the name where there is room, so the request is
+     * seen, smaller when not, and two lines at the smallest when even that is too wide.
+     */
     @Test
     fun theCarbsAskedForGetSmallerWhenTheyDoNotFit() {
         val looks = mutableListOf<RequestLook>()
         var name = TextStyle.Default
+        var stepAbove = TextStyle.Default
         compose.setContent {
             screen.Content {
                 name = valueTextSizes().first().name
+                stepAbove = MaterialTheme.typography.titleMedium
                 for (width in listOf(400.dp, 80.dp, 20.dp)) looks += carbsRequestLook("45 g required", width, labelHeight = 30.dp, nameStyle = name)
             }
         }
         compose.waitForIdle()
         val (wide, narrow, tiny) = looks.takeLast(3)
-        assertThat(wide.style.fontSize).isEqualTo(name.fontSize)
+        assertThat(wide.style.fontSize).isEqualTo(stepAbove.fontSize)
+        assertThat(wide.style.fontSize.value).isGreaterThan(name.fontSize.value)
         assertThat(wide.maxLines).isEqualTo(1)
-        assertThat(narrow.style.fontSize.value).isLessThan(name.fontSize.value)
+        assertThat(narrow.style.fontSize.value).isLessThan(wide.style.fontSize.value)
         assertThat(narrow.maxLines).isEqualTo(1)
         assertThat(tiny.maxLines).isEqualTo(2)
+    }
+
+    /**
+     * A value wider than its place - IOB of 10 U or more - stays on one line with a smaller number, not smaller
+     * than its unit; one that fits keeps its size. Before, the unit went onto a second line: "-0,05 / U".
+     */
+    @Test
+    fun aValueTooWideForItsPlaceGetsASmallerNumberOnOneLine() {
+        var width by mutableStateOf(400.dp)
+        compose.setContent {
+            screen.Content {
+                val smallest = valueTextSizes().first()
+                Box(Modifier.width(width)) {
+                    IobCobValues(
+                        iobUiState = IobUiState(text = "-12.50 U", iobTotal = -12.5),
+                        cobUiState = CobUiState(text = "12 g", cobValue = 12.0),
+                        onIobClick = {},
+                        stacked = true,
+                        size = smallest
+                    )
+                }
+            }
+        }
+        // At full size where there is room. Told by the width: the layout a test gets keeps the style as given.
+        val full = valueLayout("-12.50 U")
+        assertThat(full.lineCount).isEqualTo(1)
+        val fullWidth = lineWidth(full)
+        val place = with(compose.density) { 70.dp.toPx() }
+        assertThat(fullWidth).isGreaterThan(place)
+
+        width = 70.dp
+        compose.waitForIdle()
+        val narrow = valueLayout("-12.50 U")
+        assertThat(narrow.lineCount).isEqualTo(1)
+        // Smaller, so it fits: whole, not cut
+        assertThat(lineWidth(narrow)).isAtMost(place)
+        assertThat(textProblemOf(narrow)).isNull()
+    }
+
+    private fun valueLayout(text: String): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        return results.single()
+    }
+
+    private fun lineWidth(result: TextLayoutResult): Float = result.getLineRight(0) - result.getLineLeft(0)
+
+    /** The unit is small, so the number is what is read; the text itself stays as the translation made it. */
+    @Test
+    fun theUnitIsSmallerThanTheNumber() {
+        var size: ValueTextSize? = null
+        compose.setContent {
+            screen.Content {
+                val smallest = valueTextSizes().first()
+                size = smallest
+                IobCobValues(
+                    iobUiState = IobUiState(text = "1.20 U", iobTotal = 1.2),
+                    cobUiState = CobUiState(text = "12 g", cobValue = 12.0),
+                    onIobClick = {},
+                    stacked = true,
+                    size = smallest
+                )
+            }
+        }
+        val shown = compose.onNodeWithText("1.20 U", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].single()
+        assertThat(shown.text).isEqualTo("1.20 U")
+        val unit = shown.spanStyles.single()
+        assertThat(shown.text.substring(unit.start, unit.end)).isEqualTo(" U")
+        assertThat(unit.item.fontSize.value).isLessThan(size!!.value.fontSize.value)
     }
 }
