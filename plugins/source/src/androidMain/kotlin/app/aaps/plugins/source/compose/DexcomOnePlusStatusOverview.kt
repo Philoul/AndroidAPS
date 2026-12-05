@@ -222,7 +222,11 @@ private fun StagingCard(
     onOpenStart: () -> Unit,
 ) {
     val stateLabel = stringResource(
-        when (card.state) {
+        // What the sensor reports comes first: a failed sensor is not "Settling" or "Ready to switch".
+        if (card.sensorProblem != null) SourceStrings.dexcom_oneplus_phase_sensor_problem
+        // Before the first answer of the sensor nothing is known about its warm-up.
+        else if (card.connecting) SourceStrings.dexcom_oneplus_staging_state_connecting
+        else when (card.state) {
             StagingState.ABSENT   -> SourceStrings.dexcom_oneplus_staging_state_absent
             StagingState.WARMUP   -> SourceStrings.dexcom_oneplus_staging_state_warmup
             StagingState.SETTLING -> SourceStrings.dexcom_oneplus_staging_state_settling
@@ -231,7 +235,14 @@ private fun StagingCard(
     )
     CgmCard {
         CgmCardHeader(stringResource(SourceStrings.dexcom_oneplus_staging_heading_short)) {
-            CgmStateChip(state = card.state.toUiState(), label = stateLabel)
+            CgmStateChip(
+                state = when {
+                    card.sensorOver -> CgmUiState.Failed
+                    card.connecting -> CgmUiState.Waiting
+                    else            -> card.state.toUiState()
+                },
+                label = stateLabel,
+            )
         }
         if (card.state == StagingState.ABSENT) {
             // An empty state that explains what the slot is for and offers the way in, instead of
@@ -265,13 +276,30 @@ private fun ColumnScope.StagingDetails(
             stringResource(SourceStrings.dexcom_oneplus_staging_state_settling),
             stringResource(SourceStrings.dexcom_oneplus_staging_state_ready),
         ),
-        reached = when (card.state) {
+        // No step is reached for a sensor that is over: it will not get to "Ready to switch".
+        reached = if (card.connecting || card.sensorOver) -1 else when (card.state) {
             StagingState.ABSENT   -> -1
             StagingState.WARMUP   -> 0
             StagingState.SETTLING -> 1
             StagingState.READY    -> 2
         },
     )
+    // What the sensor reports, with its state number, as on the banner for the sensor in use.
+    card.sensorProblem?.let { problem ->
+        Text(
+            text = stringResource(problem),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (card.sensorOver) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        )
+    }
+    // The same row as for the sensor in use. A time of day, not a countdown: the pre-soak sensor is
+    // connected for a few seconds every five minutes, and a countdown would stand still in between.
+    card.warmupEndsAtMs?.let { end ->
+        CgmKeyValueRow(
+            label = stringResource(SourceStrings.dexcom_oneplus_row_warmup_ends),
+            value = formatTime(end),
+        )
+    }
     // Evidence the staging sensor is really alive: without it the user only sees a state label
     // and cannot tell "settling with data" from "settling with a dead radio".
     CgmKeyValueRow(
@@ -285,9 +313,13 @@ private fun ColumnScope.StagingDetails(
             label = stringResource(SourceStrings.dexcom_oneplus_staging_last_label),
             value = stringResource(SourceStrings.dexcom_oneplus_reading_at, formatGlucose(lastValue), formatTime(lastAt)),
         )
-    } else {
+    } else if (!card.sensorOver) {
+        // Not for a sensor that is over: "still warming up" would speak against the line above.
         Text(
-            text = stringResource(SourceStrings.dexcom_oneplus_staging_no_reading_yet),
+            text = stringResource(
+                if (card.connecting) SourceStrings.dexcom_oneplus_staging_connecting
+                else SourceStrings.dexcom_oneplus_staging_no_reading_yet,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
