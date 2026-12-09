@@ -9,6 +9,7 @@ import app.aaps.core.keys.StringKey
 import app.aaps.core.keys.interfaces.Preferences
 import app.aaps.plugins.sync.nsclientV3.NSClientV3Plugin
 import app.aaps.plugins.sync.nsclientV3.keys.NsclientBooleanKey
+import app.aaps.plugins.sync.nsclientV3.nsClientUrlWithoutSpaces
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -38,12 +39,11 @@ import kotlinx.serialization.json.JsonObject
  * enough, and the connect that follows starts the catch-up (nightscout/AndroidAPS#5495). It only
  * watches and reports; it never closes the socket itself, for the reason below.
  *
- * **There is no REST polling fallback behind that**, which this comment used to claim there was. The
- * five-minute tick in `NSClientV3Plugin` runs a load only when websockets are switched off or the
- * platform has none; while they are on it logs and does nothing. `wsDisconnectGraceMs` debounces the
- * `masterReachable` flow and starts no load. So the catch-up is the only recovery and a socket that
- * never reconnects is a real hole. On iOS the foreground watcher above now forces that reconnect;
- * everywhere else this still rests on the transport noticing by itself.
+ * The five-minute tick in `NSClientV3Plugin` also loads by REST while the socket is not connected
+ * (`needsPolling`), but only when the socket really reports itself down. A suspended socket that still
+ * reports itself connected gets no poll, so the catch-up stays the main recovery. On iOS the
+ * foreground watcher above forces that reconnect; everywhere else this rests on the transport noticing
+ * by itself.
  *
  * ## What is deliberately different from Android
  *
@@ -60,9 +60,9 @@ import kotlinx.serialization.json.JsonObject
 /*
  * `NSClientV3Plugin` and `NsIncomingDataProcessor` arrive as `() -> T` to break a cycle. The
  * plugin takes an `NsConnection`, which is this class, and the processor reaches the plugin as its
- * `NsClient`. Android never meets either loop: there the socket lives in `NSClientV3Service`, an
- * Android service the system constructs, so `ServiceNsConnection` only binds to it and needs neither
- * of these. iOS has no service, so this class does that work itself and has to name them.
+ * `NsClient`. On Android the socket lives in `NSClientV3Service`, an Android service the system
+ * constructs, so `ServiceNsConnection` only binds to it; it still names the plugin, to ask whether a
+ * websocket is needed. iOS has no service, so this class does that work itself and has to name both.
  *
  * A singleton on the class, matching `ServiceNsConnection` on Android. It was previously one only
  * because the `NsConnection` provider that aliases it is scoped - true today, but nothing injects
@@ -101,7 +101,7 @@ class SocketNsConnection(
         // Every one of these is a reason not to hold a socket, and each tears down first so a
         // setting turned off mid-session takes effect rather than leaving the old socket up.
         if (preferences.get(StringKey.NsClientUrl).isEmpty()) return stop()
-        if (!preferences.get(BooleanKey.NsClient3UseWs)) return stop()
+        if (!nsClientV3Plugin().websocketNeeded) return stop()
         if (!nsClientV3Plugin().isAllowed) {
             stop()
             nsClientRepository.addLog("● WS", nsClientV3Plugin().blockingReason)
@@ -118,7 +118,7 @@ class SocketNsConnection(
             return
         }
 
-        val base = preferences.get(StringKey.NsClientUrl).lowercase().trimEnd('/')
+        val base = nsClientUrlWithoutSpaces(preferences.get(StringKey.NsClientUrl)).lowercase().trimEnd('/')
         // socket.io throws for a URL it can parse but cannot use - an unusable transport, a host it
         // will not accept - rather than reporting it. Android still guards this in
         // `NSClientV3Service` and dev did too; the port kept only the URI-syntax half, which is the
