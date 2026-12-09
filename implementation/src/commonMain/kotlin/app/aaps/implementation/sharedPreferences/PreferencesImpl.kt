@@ -175,11 +175,11 @@ class PreferencesImpl(
     override fun observe(key: BooleanNonPreferenceKey): StateFlow<Boolean> =
         booleanFlows.getOrCreate(key.key) { get(key) }
 
+    // engineeringModeOnly first: isEngineeringMode() looks for a file through the Storage Access Framework, a binder
+    // call. Checked first, the first read of ANY key did that, on the main thread at app start (ANR, Crashlytics 2026-11).
     override fun get(key: BooleanPreferenceKey): Boolean =
-        if (!config.isEngineeringMode() && key.engineeringModeOnly) key.defaultValue
+        if (key.engineeringModeOnly && !config.isEngineeringMode()) key.defaultValue
         else if (simpleMode && key.defaultedBySM) calculatedDefaultValue(key)
-        // The switch itself is never defaultedByHardenedMode (PreferencesImplTest checks it), so reading hardenedMode here cannot loop.
-        else if (key.defaultedByHardenedMode && hardenedMode) calculatedDefaultValue(key)
         // Recompute-when-hidden is for LOCAL values only; a synced key is remote-authoritative, so its stored value wins (visibility ≠ value).
         else if (key.calculatedDefaultValue && isHidden(key) && key.sync == null) calculatedDefaultValue(key)
         else sp.getBoolean(key.key, calculatedDefaultValue(key))
@@ -325,7 +325,7 @@ class PreferencesImpl(
     }
 
     override fun get(key: IntPreferenceKey): Int =
-        if (!config.isEngineeringMode() && key.engineeringModeOnly) key.defaultValue
+        if (key.engineeringModeOnly && !config.isEngineeringMode()) key.defaultValue
         else if (simpleMode && key.defaultedBySM) calculatedDefaultValue(key)
         // Recompute-when-hidden is for LOCAL values only; a synced key is remote-authoritative, so its stored value wins (visibility ≠ value).
         else if (key.calculatedDefaultValue && isHidden(key) && key.sync == null) calculatedDefaultValue(key)
@@ -368,7 +368,7 @@ class PreferencesImpl(
         longFlows.getOrCreate(key.key) { get(key) }
 
     override fun get(key: LongPreferenceKey): Long =
-        if (!config.isEngineeringMode() && key.engineeringModeOnly) key.defaultValue
+        if (key.engineeringModeOnly && !config.isEngineeringMode()) key.defaultValue
         else if (simpleMode && key.defaultedBySM) calculatedDefaultValue(key)
         // Recompute-when-hidden is for LOCAL values only; a synced key is remote-authoritative, so its stored value wins (visibility ≠ value).
         else if (key.calculatedDefaultValue && isHidden(key) && key.sync == null) calculatedDefaultValue(key)
@@ -526,7 +526,6 @@ class PreferencesImpl(
                 BooleanKey.NsClientLogAppStart                     -> config.APS
                 BooleanKey.NsClientCreateAnnouncementsFromErrors   -> config.APS
                 BooleanKey.NsClientCreateAnnouncementsFromCarbsReq -> config.APS
-                BooleanKey.HardenedMode                            -> simpleMode // client control on by default in simple mode, opt-in otherwise
                 else                                               -> error("Unsupported default value calculation")
             }
         else key.defaultValue

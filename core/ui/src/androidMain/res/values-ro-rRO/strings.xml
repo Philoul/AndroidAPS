@@ -196,6 +196,7 @@
     <string name="notconfigured">Nu este configurat</string>
     <string name="loop_suspended_by_dst">Bucla suspendată din cauza orei de vară</string>
     <string name="required">necesar</string>
+    <string name="carbs_required_amount" comment="Under the COB value in the overview: the carbs the loop asks you to eat. %1$s=the amount with its unit. Example: 45 g required">Necesar: %1$s</string>
     <string name="a11y_arrow_triple_down">cădere foarte rapidă</string>
     <string name="a11y_arrow_double_down">în scădere rapidă</string>
     <string name="a11y_arrow_single_down">în scădere</string>
@@ -591,6 +592,7 @@
     <string name="absolute">Absolut</string>
     <string name="waitingforpumpresult">Se așteaptă rezultatul</string>
     <string name="smb_shortname">SMB</string>
+    <string name="smb_not_allowed_now" comment="Read by a screen reader at the BG circle: SMB is on in the preferences, but a constraint (objectives, open loop, pump) does not allow it now">SMB nu este permis acum</string>
     <!--    CarbsReq-->
     <string name="carbsreq">%1$d g carbohidrați suplimentari necesari în %2$d minute</string>
     <string name="basalrate">Bazală</string>
@@ -1051,6 +1053,7 @@
     <string name="unsaved_changes">Modificări nesalvate</string>
     <string name="unsaved_changes_message">Aveți modificări nesalvate. Ce doriți să faceți?</string>
     <string name="discard">Eliminați</string>
+    <string name="discard_device" comment="Button that throws away a used patch or pod. Not the same as discarding unsaved changes in a dialog.">Eliminați</string>
     <string name="ic_dynamic_label_warning">Algoritmul poate oferi un calcul dinamic al IC. Valorile de mai jos pot fi utilizate doar ca soluție de rezervă în cazul lipsei datelor sau doar ca valoare de referință</string>
     <string name="isf_dynamic_label_warning">Algoritmul poate oferi un calcul dinamic al ISF. Valorile de mai jos pot fi utilizate doar ca soluție de rezervă în cazul lipsei datelor sau doar ca valoare de referință</string>
     <string name="add_time_block">Adăugați bloc de timp</string>
@@ -1147,7 +1150,6 @@
     <string name="graph_bg">Grafic glicemie</string>
     <string name="graph_height">Înălțimea graficului [dp]</string>
     <string name="predictions_shortname" comment="Short label for Predictions graph series">PRED</string>
-    <string name="basal_shortname" comment="Short label for Basal, used in graph labels">BAZ</string>
     <!-- Graph series short names (used as graph labels, keep very short) -->
     <string name="deviation_shortname" comment="Short label for Deviations graph series">DEV</string>
     <string name="activity_shortname" comment="Short label for Activity graph series">ACT</string>

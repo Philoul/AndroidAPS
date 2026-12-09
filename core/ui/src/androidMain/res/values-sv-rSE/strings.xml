@@ -196,6 +196,7 @@
     <string name="notconfigured">Inte konfigurerad</string>
     <string name="loop_suspended_by_dst">Loop pausad av DST (sommartid)</string>
     <string name="required">beh</string>
+    <string name="carbs_required_amount" comment="Under the COB value in the overview: the carbs the loop asks you to eat. %1$s=the amount with its unit. Example: 45 g required">%1$s krävs</string>
     <string name="a11y_arrow_triple_down">faller mycket snabbt</string>
     <string name="a11y_arrow_double_down">sjunker snabbt</string>
     <string name="a11y_arrow_single_down">sjunker</string>
@@ -591,6 +592,7 @@
     <string name="absolute">Absolut</string>
     <string name="waitingforpumpresult">Väntar på resultat</string>
     <string name="smb_shortname">SMB</string>
+    <string name="smb_not_allowed_now" comment="Read by a screen reader at the BG circle: SMB is on in the preferences, but a constraint (objectives, open loop, pump) does not allow it now">SMB tillåts inte nu</string>
     <!--    CarbsReq-->
     <string name="carbsreq">%1$d g extra kolhydrater behövs inom %2$d minuter</string>
     <string name="basalrate">Basal</string>
@@ -1048,6 +1050,7 @@
     <string name="unsaved_changes">Osparade ändringar</string>
     <string name="unsaved_changes_message">Du har osparade ändringar. Vad vill du göra?</string>
     <string name="discard">Kassera</string>
+    <string name="discard_device" comment="Button that throws away a used patch or pod. Not the same as discarding unsaved changes in a dialog.">Kassera</string>
     <string name="ic_dynamic_label_warning">Din algoritm kan beräkna IC dynamiskt. Värdena nedan används endast som reserv om data saknas eller endast som referensvärde</string>
     <string name="isf_dynamic_label_warning">Din algoritm erbjuder dynamisk beräkning av ISF. Värden nedan används endast som reservlösning vid avsaknad av data eller som referensvärde</string>
     <string name="add_time_block">Lägg till tidsblock</string>
@@ -1144,7 +1147,6 @@
     <string name="graph_bg">BG-graf</string>
     <string name="graph_height">Grafhöjd [dp]</string>
     <string name="predictions_shortname" comment="Short label for Predictions graph series">PRED</string>
-    <string name="basal_shortname" comment="Short label for Basal, used in graph labels">BAS</string>
     <!-- Graph series short names (used as graph labels, keep very short) -->
     <string name="deviation_shortname" comment="Short label for Deviations graph series">AVVIK</string>
     <string name="activity_shortname" comment="Short label for Activity graph series">AKT</string>

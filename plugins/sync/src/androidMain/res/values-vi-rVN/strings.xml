@@ -51,6 +51,7 @@
     <string name="authorized_clients_token_problem_not_allowed">Token Nightscout của điện thoại này không phải token quản trị nên không thể tạo token cho thiết bị phụ. Hãy sử dụng token quản trị tại đây hoặc thêm thiết bị phụ bằng mã PIN.</string>
     <string name="authorized_clients_token_problem_name_taken">Nightscout đã có token mang tên này nhưng có quyền khác. Hãy chọn tên khác.</string>
     <string name="authorized_clients_token_problem_name_in_use">Danh sách đã có thiết bị phụ mang tên này. Hãy chọn tên khác hoặc xóa thiết bị phụ đó trước.</string>
+    <string name="authorized_clients_secret_not_stored">Điện thoại này không thể lưu khóa bí mật ghép nối, vì vậy thiết bị khách là phụ chưa được thêm. Mã PIN hoặc mã QR dành cho thiết bị này sẽ không hoạt động. Nhật ký AAPS có thông tin chi tiết về lỗi.</string>
     <string name="authorized_clients_token_problem_failed">Nightscout không hiển thị token mới nên token đã bị xóa. Không có dữ liệu nào còn sót lại. Vui lòng thử lại.</string>
     <string name="authorized_clients_token_problem_left_over" comment="%1$s=the name of the token in Nightscout. Example: Delete the token aaps-Tablet in Nightscout">Nightscout không hiển thị token mới và token này không thể bị xóa lại. Hãy xóa token %1$s trong Nightscout, sau đó thử lại.</string>
     <string name="authorized_clients_tokens_header">Chỉ đọc dữ liệu Nightscout</string>
@@ -237,7 +238,7 @@
     <string name="smscommunicator_otp_step2_provisioning_header">2. Quét mã để thiết lập mã OTP cho AAPS</string>
     <string name="smscommunicator_otp_step3_test_header">3. Kiểm tra Mã dùng một lần (OTP)</string>
     <string name="smscommunicator_otp_reset_header">Đặt lại các mã xác thực</string>
-    <string name="smscommunicator_otp_install_info">Trên mỗi điện thoại theo dõi, cài đặt ứng dụng Authenticator hỗ trợ mã TOTP theo chuẩn RFC 6238. Các ứng dụng miễn phí phổ biến bao gồm:\n• Authy\n• Google Authenticator\n• LastPass Authenticator\n• FreeOTP Authenticator</string>
+    <string name="smscommunicator_otp_install_info">Trên mỗi điện thoại theo dõi, cài đặt một ứng dụng Authenticator hỗ trợ mã TOTP theo chuẩn RFC 6238. Các ứng dụng miễn phí phổ biến bao gồm:\n • Authy\n • Google Authenticator\n • LastPass Authenticator\n • FreeOTP Authenticator</string>
     <string name="smscommunicator_otp_reset_warning">Việc đặt lại Authenticator sẽ làm vô hiệu hóa tất cả các ứng dụng Authenticator đã được thiết lập trước đó. Bạn sẽ phải thiết lập lại chúng!</string>
     <string name="smscommunicator_otp_verification_ok">Đồng ý</string>
     <string name="smscommunicator_otp_verification_ivalid_size">KÍCH THƯỚC KHÔNG HỢP LỆ!</string>

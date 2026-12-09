@@ -196,6 +196,7 @@
     <string name="notconfigured">Nie skonfigurowano</string>
     <string name="loop_suspended_by_dst">Pętla zawieszona przez zmianę czasu (na letni lub zimowy)</string>
     <string name="required">wym</string>
+    <string name="carbs_required_amount" comment="Under the COB value in the overview: the carbs the loop asks you to eat. %1$s=the amount with its unit. Example: 45 g required">Potrzeba %1$s</string>
     <string name="a11y_arrow_triple_down">spada bardzo szybko</string>
     <string name="a11y_arrow_double_down">szybko spada</string>
     <string name="a11y_arrow_single_down">spada</string>
@@ -591,6 +592,7 @@
     <string name="absolute">Całkowity</string>
     <string name="waitingforpumpresult">Oczekiwanie na wynik</string>
     <string name="smb_shortname">SMB</string>
+    <string name="smb_not_allowed_now" comment="Read by a screen reader at the BG circle: SMB is on in the preferences, but a constraint (objectives, open loop, pump) does not allow it now">SMB teraz niedozwolone</string>
     <!--    CarbsReq-->
     <string name="carbsreq">Zalecane podanie %1$d g węglowodanów w przeciągu %2$d minut</string>
     <string name="basalrate">Baza</string>
@@ -1054,6 +1056,7 @@
     <string name="unsaved_changes">Niezapisane zmiany</string>
     <string name="unsaved_changes_message">Masz niezapisane zmiany. Co chcesz zrobić?</string>
     <string name="discard">Odrzuć</string>
+    <string name="discard_device" comment="Button that throws away a used patch or pod. Not the same as discarding unsaved changes in a dialog.">Usuń</string>
     <string name="ic_dynamic_label_warning">Twój algorytm może dynamicznie obliczać IC. Wartości poniżej mogą być używane tylko awaryjnie w przypadku braku danych lub tylko jako wartości referencyjne</string>
     <string name="isf_dynamic_label_warning">Twój algorytm potrafi dostarczyć dynamiczne obliczenia ISF. Wartości poniżej są używane tylko awaryjnie w przypadku braku danych lub wyłącznie jako wartości referencyjne</string>
     <string name="add_time_block">Dodaj przedział czasowy</string>
@@ -1150,7 +1153,6 @@
     <string name="graph_bg">Wykres BG</string>
     <string name="graph_height">Wysokość wykresu [dp]</string>
     <string name="predictions_shortname" comment="Short label for Predictions graph series">PRED</string>
-    <string name="basal_shortname" comment="Short label for Basal, used in graph labels">BAS</string>
     <!-- Graph series short names (used as graph labels, keep very short) -->
     <string name="deviation_shortname" comment="Short label for Deviations graph series">DEV</string>
     <string name="activity_shortname" comment="Short label for Activity graph series">ACT</string>

@@ -196,6 +196,7 @@
     <string name="notconfigured">설정되지 않음</string>
     <string name="loop_suspended_by_dst">서머타임(DST)으로 루프 일시 중지됨</string>
     <string name="required">필요량</string>
+    <string name="carbs_required_amount" comment="Under the COB value in the overview: the carbs the loop asks you to eat. %1$s=the amount with its unit. Example: 45 g required">%1$s 필요</string>
     <string name="a11y_arrow_triple_down">초고속 하락</string>
     <string name="a11y_arrow_double_down">급속 하락</string>
     <string name="a11y_arrow_single_down">하락</string>
@@ -591,6 +592,7 @@
     <string name="absolute">절대값</string>
     <string name="waitingforpumpresult">결과 기다리는 중</string>
     <string name="smb_shortname">SMB</string>
+    <string name="smb_not_allowed_now" comment="Read by a screen reader at the BG circle: SMB is on in the preferences, but a constraint (objectives, open loop, pump) does not allow it now">현재 SMB가 허용되지 않습니다</string>
     <!--    CarbsReq-->
     <string name="carbsreq">%2$d 분 내에 %1$d g의 추가적인 탄수화물이 필요함</string>
     <string name="basalrate">기저</string>
@@ -1045,6 +1047,7 @@
     <string name="unsaved_changes">저장되지 않은 변경 사항</string>
     <string name="unsaved_changes_message">저장되지 않은 변경 사항이 있습니다. 어떻게 하시겠습니까?</string>
     <string name="discard">폐기</string>
+    <string name="discard_device" comment="Button that throws away a used patch or pod. Not the same as discarding unsaved changes in a dialog.">폐기</string>
     <string name="ic_dynamic_label_warning">알고리즘이 IC를 동적으로 계산할 수 있습니다. 아래 값은 데이터가 없을 때의 대체 값이나 참고 값으로만 사용됩니다</string>
     <string name="isf_dynamic_label_warning">알고리즘이 ISF를 동적으로 계산할 수 있습니다. 아래 값은 데이터가 없을 때의 대체 값이나 참고 값으로만 사용됩니다</string>
     <string name="add_time_block">시간대 추가</string>
@@ -1141,7 +1144,6 @@
     <string name="graph_bg">혈당 그래프</string>
     <string name="graph_height">그래프 높이 [dp]</string>
     <string name="predictions_shortname" comment="Short label for Predictions graph series">PRED</string>
-    <string name="basal_shortname" comment="Short label for Basal, used in graph labels">BAS</string>
     <!-- Graph series short names (used as graph labels, keep very short) -->
     <string name="deviation_shortname" comment="Short label for Deviations graph series">DEV</string>
     <string name="activity_shortname" comment="Short label for Activity graph series">ACT</string>

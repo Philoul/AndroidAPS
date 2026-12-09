@@ -16,6 +16,7 @@ import app.aaps.core.interfaces.scenes.ActiveSceneSync
 import app.aaps.core.interfaces.scenes.ClientControlSendResult
 import app.aaps.core.interfaces.scenes.SceneAutomationApi
 import app.aaps.core.interfaces.utils.DateUtil
+import app.aaps.core.keys.BooleanKey
 import app.aaps.core.keys.LongComposedKey
 import app.aaps.core.keys.StringKey
 import app.aaps.core.keys.StringNonKey
@@ -83,7 +84,7 @@ class ClientControlUplinkIntegrationTest {
     // Deterministic symmetric SecureEncrypt — same fake the repository/receiver tests use.
     private val secureEncrypt = object : SecureEncrypt {
         override fun encrypt(plaintextSecret: String, keystoreAlias: String): String = "ENC:$keystoreAlias:${plaintextSecret.reversed()}"
-        override fun decrypt(encryptedSecret: String): String = encryptedSecret.removePrefix("ENC:NsClientControlSecret:").reversed()
+        override fun decrypt(encryptedSecret: String): String = encryptedSecret.substringAfter("ENC:").substringAfter(":").reversed()
         override fun isValidDataString(data: String?): Boolean = data != null && data.startsWith("ENC:")
         override fun deleteKey(keystoreAlias: String) {}
     }
@@ -166,8 +167,8 @@ class ClientControlUplinkIntegrationTest {
         // ---------- master Preferences fake ----------
         // Client control ON — the receiver now gates ALL client→master traffic (commands AND the preferences-update
         // settings sync) on this, matching the old WS-path drop. Off → the uplink is rejected (see ClientControlReceiverTest).
-        // On the master, client control on is hardened mode on.
-        whenever(masterPrefs.hardenedMode).thenReturn(true)
+        // The master allows client control.
+        whenever(masterPrefs.get(BooleanKey.AllowClientControl)).thenReturn(true)
         whenever(masterPrefs.get(StringNonKey.NsClientControlAuthorizedClients)).thenAnswer { masterAuthorizedClients }
         doAnswer { masterAuthorizedClients = it.getArgument(1); null }
             .whenever(masterPrefs).put(eq(StringNonKey.NsClientControlAuthorizedClients), any<String>())
@@ -229,7 +230,7 @@ class ClientControlUplinkIntegrationTest {
             .also { it.tokenWorks = { _, _ -> true } }
 
         // ---------- pairing: same secret on both sides ----------
-        val (entry, secretHex) = masterAuthorizedRepository.addPending("phone", ClientRole.Admin, pairTtlMs = 60_000L, now = now - 10_000L)
+        val (entry, secretHex) = masterAuthorizedRepository.addPending("phone", ClientRole.Admin, pairTtlMs = 60_000L, now = now - 10_000L)!!
         masterAuthorizedRepository.markActive(entry.clientId, counterReceived = 0L, now = now - 5_000L)
         // check(), not a bare call: pair() refuses when the secret cannot be wrapped, and a test that
         // silently ran unpaired would pass for the wrong reason. It also keeps setUp returning Unit.

@@ -51,6 +51,7 @@
     <string name="authorized_clients_token_problem_not_allowed">Nightscout-tokenet på denne telefon er ikke et admin-token, så den kan ikke oprette et token til klienten. Brug et admin-token her, eller tilføj klienten med PIN.</string>
     <string name="authorized_clients_token_problem_name_taken">Nightscout har et token med dette navn og andre rettigheder. Vælg et andet navn.</string>
     <string name="authorized_clients_token_problem_name_in_use">En klient med dette navn er allerede på listen. Vælg et andet navn, eller fjern den klient først.</string>
+    <string name="authorized_clients_secret_not_stored">Denne telefon kunne ikke gemme parringsnøglen, så klienten blev ikke tilføjet. En PIN eller QR-kode til den ville ikke virke. Detaljerne står i AAPS-loggen.</string>
     <string name="authorized_clients_token_problem_failed">Nightscout listede ikke det nye token, så det blev fjernet igen. Intet blev efterladt. Prøv igen.</string>
     <string name="authorized_clients_token_problem_left_over" comment="%1$s=the name of the token in Nightscout. Example: Delete the token aaps-Tablet in Nightscout">Nightscout listede ikke det nye token og det kunne ikke fjernes igen. Slet token %1$s i Nightscout, og prøv igen.</string>
     <string name="authorized_clients_tokens_header">Læser kun Nightscout</string>
@@ -237,7 +238,7 @@
     <string name="smscommunicator_otp_step2_provisioning_header">2. Scan kode for at opsætte AAPS OTP-koder</string>
     <string name="smscommunicator_otp_step3_test_header">3. Test engangsadgangskode</string>
     <string name="smscommunicator_otp_reset_header">Nulstil autentificering</string>
-    <string name="smscommunicator_otp_install_info">På hver follower telefon installeres Authenticator app, der understøtter RFC 6238 TOTP tokens. Populære gratis apps er:\n • Authy\n • Google Authenticator\n • LastPass Authenticator\n • FreeOTP Authenticator</string>
+    <string name="smscommunicator_otp_install_info">Installér en godkendelsesapp, der understøtter RFC 6238 TOTP-tokens, på hver følgers telefon. Populære gratis apps er:\n • Authy\n • Google Authenticator\n • LastPass Authenticator\n • FreeOTP Authenticator</string>
     <string name="smscommunicator_otp_reset_warning">Når du nulstiller Authenticator, bliver alle Authenticators, der allerede er sat op, ugyldige. Du skal sætte dem op igen!</string>
     <string name="smscommunicator_otp_verification_ok">OK</string>
     <string name="smscommunicator_otp_verification_ivalid_size">FORKERT STØRRELSE!</string>
