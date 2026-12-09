@@ -48,12 +48,12 @@ class IobCobValuesTest {
 
     private val screen = AapsScreenFixture()
 
-    private fun setValues(carbsReq: Int = 0, stacked: Boolean = true, onIobClick: () -> Unit = {}) {
+    private fun setValues(carbsReq: Int = 0, futureCarbs: Int = 0, slowAbsorption: Boolean = false, stacked: Boolean = true, onIobClick: () -> Unit = {}) {
         compose.setContent {
             screen.Content {
                 IobCobValues(
                     iobUiState = IobUiState(text = "1.20 U", iobTotal = 1.2),
-                    cobUiState = CobUiState(text = "12 g", carbsReq = carbsReq, cobValue = 12.0),
+                    cobUiState = CobUiState(text = "12 g", futureCarbs = futureCarbs, carbsReq = carbsReq, cobValue = 12.0, slowAbsorption = slowAbsorption),
                     onIobClick = onIobClick,
                     stacked = stacked
                 )
@@ -92,6 +92,29 @@ class IobCobValuesTest {
         compose.onNodeWithContentDescription("COB: 12 g 45 g required").assertExists()
     }
 
+    /**
+     * Carbs entered for a later time are not COB yet: the value stays COB now, as large as IOB, and the carbs for
+     * later take the place of the name. Before, they were glued to the value: "12 g(50)", too wide and cut.
+     */
+    @Test
+    fun theCarbsForLaterTakeThePlaceOfTheCobNameAndAreReadWithIt() {
+        setValues(futureCarbs = 50)
+        compose.onNodeWithText("50 g later", useUnmergedTree = true).assertIsDisplayed()
+        compose.onAllNodesWithText("COB", useUnmergedTree = true).assertCountEquals(0)
+        compose.onAllNodesWithText("12 g", useUnmergedTree = true).assertCountEquals(1)
+        compose.onAllNodesWithText("(", substring = true, useUnmergedTree = true).assertCountEquals(0)
+        compose.onNodeWithContentDescription("COB: 12 g 50 g later").assertExists()
+    }
+
+    /** The carbs asked for are what to do now, so they win the place; the carbs for later are still read. */
+    @Test
+    fun theCarbsAskedForWinOverTheCarbsForLater() {
+        setValues(carbsReq = 45, futureCarbs = 50)
+        compose.onNodeWithText("45 g required", useUnmergedTree = true).assertIsDisplayed()
+        compose.onAllNodesWithText("50 g later", useUnmergedTree = true).assertCountEquals(0)
+        compose.onNodeWithContentDescription("COB: 12 g 50 g later 45 g required").assertExists()
+    }
+
     @Test
     fun nothingRequiredWhenNoCarbsAreAskedFor() {
         setValues(carbsReq = 0)
@@ -110,20 +133,56 @@ class IobCobValuesTest {
         compose.onNodeWithContentDescription("COB: 12 g 45 g required").assertExists()
     }
 
+    /** Slow absorption stands under the COB number, with the name still shown, and is read with the value. */
+    @Test
+    fun slowAbsorptionStandsUnderTheCobNumberAndIsReadWithIt() {
+        setValues(slowAbsorption = true)
+        compose.onNodeWithText("slow absorption", useUnmergedTree = true).assertIsDisplayed()
+        val number = compose.onNodeWithText("12 g", useUnmergedTree = true).getBoundsInRoot()
+        val caption = compose.onNodeWithText("slow absorption", useUnmergedTree = true).getBoundsInRoot()
+        assertThat(caption.top).isAtLeast(number.bottom)
+        compose.onAllNodesWithText("COB", useUnmergedTree = true).assertCountEquals(1)
+        compose.onNode(hasText("COB") and hasText("12 g") and hasText("slow absorption")).assertExists()
+    }
+
+    @Test
+    fun noSlowAbsorptionWhenCarbsAbsorbAsExpected() {
+        setValues(slowAbsorption = false)
+        compose.onAllNodesWithText("slow absorption", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    /** Under the number it does not compete with the carbs asked for in the place of the name: both are shown. */
+    @Test
+    fun slowAbsorptionIsShownTogetherWithTheCarbsAskedFor() {
+        setValues(carbsReq = 45, slowAbsorption = true)
+        compose.onNodeWithText("45 g required", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("slow absorption", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("COB: 12 g slow absorption 45 g required").assertExists()
+    }
+
+    /** Below the values, so side by side the two numbers stay on one line. */
+    @Test
+    fun sideBySideTheValuesStayOnOneLineWithSlowAbsorption() {
+        setValues(slowAbsorption = true, stacked = false)
+        val iobTop = compose.onNodeWithText("1.20 U", useUnmergedTree = true).getBoundsInRoot().top
+        val cobTop = compose.onNodeWithText("12 g", useUnmergedTree = true).getBoundsInRoot().top
+        assertThat(cobTop).isEqualTo(iobTop)
+    }
+
     /**
      * As large as fits, only in sizes of the theme: a step above the name where there is room, so the request is
      * seen, smaller when not, and two lines at the smallest when even that is too wide.
      */
     @Test
     fun theCarbsAskedForGetSmallerWhenTheyDoNotFit() {
-        val looks = mutableListOf<RequestLook>()
+        val looks = mutableListOf<NoteLook>()
         var name = TextStyle.Default
         var stepAbove = TextStyle.Default
         compose.setContent {
             screen.Content {
                 name = valueTextSizes().first().name
                 stepAbove = MaterialTheme.typography.titleMedium
-                for (width in listOf(400.dp, 80.dp, 20.dp)) looks += carbsRequestLook("45 g required", width, labelHeight = 30.dp, nameStyle = name)
+                for (width in listOf(400.dp, 80.dp, 20.dp)) looks += cobNoteLook("45 g required", width, labelHeight = 30.dp, nameStyle = name)
             }
         }
         compose.waitForIdle()
