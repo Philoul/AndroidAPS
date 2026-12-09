@@ -136,6 +136,8 @@ internal class DanaRSPairWizardViewModelTest {
         Dispatchers.setMain(testDispatcher)
         whenever(bleComm.pairingState).thenReturn(pairingStateFlow)
         doReturn("error").whenever(rh).gs(any<TextRef>())
+        // No pump paired before, as the preferences give it without a value
+        whenever(preferences.get(DanaStringNonKey.RsName)).thenReturn("")
         sut = createSut(CoroutineScope(Dispatchers.Unconfined)) // runs the finish work right away
     }
 
@@ -320,7 +322,7 @@ internal class DanaRSPairWizardViewModelTest {
         sut.finishWizard()
 
         verify(preferences, never()).put(eq(DanaStringNonKey.MacAddress), any())
-        verify(danaRSPlugin, never()).changePump()
+        verify(danaRSPlugin, never()).changePump(any())
     }
 
     @Test
@@ -332,7 +334,48 @@ internal class DanaRSPairWizardViewModelTest {
         verify(preferences).put(DanaStringNonKey.MacAddress, device.address)
         verify(preferences).put(DanaStringNonKey.RsName, device.name)
         verify(pumpSync).connectNewPump(true)
-        verify(danaRSPlugin).changePump()
+        verify(danaRSPlugin).changePump("")
+    }
+
+    /**
+     * Registered again as any pump: PumpSync puts back what the pump still runs when its history is read. Not doing it
+     * only for the same name never helped, as the unpair before a pairing removes the name.
+     */
+    @Test
+    fun `the same pump paired again is registered again`() {
+        whenever(preferences.get(DanaStringNonKey.RsName)).thenReturn(device.name)
+        sut.selectDevice(device)
+
+        sut.finishWizard()
+
+        verify(preferences).put(DanaStringNonKey.MacAddress, device.address)
+        verify(preferences).put(DanaStringNonKey.RsName, device.name)
+        verify(pumpSync).connectNewPump(true)
+        verify(danaRSPlugin).changePump(device.name)
+    }
+
+    @Test
+    fun `another pump paired in place of the old one is a new pump`() {
+        whenever(preferences.get(DanaStringNonKey.RsName)).thenReturn("CFL00001TJ")
+        sut.selectDevice(device)
+
+        sut.finishWizard()
+
+        verify(pumpSync).connectNewPump(true)
+        // The old pump's name, not the new one the handshake set: the plugin ends the alerts of the old pump
+        verify(danaRSPlugin).changePump("CFL00001TJ")
+    }
+
+    @Test
+    fun `a pump paired after an unpair is a new pump`() {
+        // The unpair removes the name
+        whenever(preferences.get(DanaStringNonKey.RsName)).thenReturn("")
+        sut.selectDevice(device)
+
+        sut.finishWizard()
+
+        verify(pumpSync).connectNewPump(true)
+        verify(danaRSPlugin).changePump("")
     }
 
     @Test
@@ -343,7 +386,7 @@ internal class DanaRSPairWizardViewModelTest {
         sut.finishWizard()
         sut.finishWizard()
 
-        verify(danaRSPlugin, times(1)).changePump()
+        verify(danaRSPlugin, times(1)).changePump(any())
         verify(pumpSync, times(1)).connectNewPump(true)
     }
 
@@ -356,11 +399,11 @@ internal class DanaRSPairWizardViewModelTest {
 
         sut.finishWizard()
         verify(pumpSync, never()).connectNewPump(true)
-        verify(danaRSPlugin, never()).changePump()
+        verify(danaRSPlugin, never()).changePump(any())
 
         appDispatcher.scheduler.runCurrent()
         verify(pumpSync).connectNewPump(true)
-        verify(danaRSPlugin).changePump()
+        verify(danaRSPlugin).changePump(any())
     }
 
     @Test
@@ -372,7 +415,7 @@ internal class DanaRSPairWizardViewModelTest {
         sut.selectDevice(device)
         sut.finishWizard()
 
-        verify(danaRSPlugin, times(2)).changePump()
+        verify(danaRSPlugin, times(2)).changePump(any())
     }
 
     @Test

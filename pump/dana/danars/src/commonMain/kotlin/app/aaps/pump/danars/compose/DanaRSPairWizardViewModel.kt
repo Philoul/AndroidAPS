@@ -358,17 +358,21 @@ class DanaRSPairWizardViewModel(
         // Finish button for seconds, up to an ANR. Application scope, not viewModelScope: the work must
         // finish even when the wizard screen is closed.
         appScope.launch {
+            // The name is the serial number of the pump
+            val previousName = preferences.get(DanaStringNonKey.RsName)
+
             // NOW store MAC + name to preferences (pairing succeeded)
             preferences.put(DanaStringNonKey.MacAddress, device.address)
             preferences.put(DanaStringNonKey.RsName, device.name)
 
             // The pump is bonded already: the pairing waited for the bond before it connected (awaitBond)
 
-            // Register new pump for PumpSync data storage
+            // Register a new pump for PumpSync data storage. Also for the same pump paired again: what it still runs is
+            // put back by its history read, see PumpSync.connectNewPump.
             pumpSync.connectNewPump()
 
-            // Trigger normal pump connection flow
-            danaRSPlugin.changePump()
+            // Trigger normal pump connection flow. With the name of before: another pump leaves no alert of the old one.
+            danaRSPlugin.changePump(previousName)
         }
     }
 

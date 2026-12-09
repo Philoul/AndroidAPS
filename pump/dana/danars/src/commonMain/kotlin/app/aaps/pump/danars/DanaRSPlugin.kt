@@ -54,6 +54,7 @@ import app.aaps.pump.dana.keys.DanaLongKey
 import app.aaps.pump.dana.keys.DanaStringComposedKey
 import app.aaps.pump.dana.keys.DanaStringNonKey
 import app.aaps.pump.danars.comm.DanaRSPacket
+import app.aaps.pump.danars.comm.DanaRSPacketAPSBasalSetTemporaryBasal
 import app.aaps.pump.danars.compose.DanaRSComposeContent
 import app.aaps.pump.danars.services.DanaRSService
 import dev.zacsweers.metro.AppScope
@@ -158,8 +159,14 @@ class DanaRSPlugin(
         super.onStop()
     }
 
-    fun changePump() {
-        val previousName = mDeviceName
+    /**
+     * Loads the paired pump from the preferences.
+     *
+     * @param previousName the pump paired before: the name loaded last, or, from the pair wizard, the name stored before
+     * the pairing. The wizard sets [mDeviceName] to the new pump for the handshake, so the name loaded last is already
+     * the new one there, and the alerts of the old pump would stay.
+     */
+    fun changePump(previousName: String = mDeviceName) {
         val wasPaired = previousName.isNotEmpty()
         mDeviceAddress = preferences.get(DanaStringNonKey.MacAddress)
         mDeviceName = preferences.get(DanaStringNonKey.RsName)
@@ -415,12 +422,13 @@ class DanaRSPlugin(
                 }
             }
             temporaryBasalStorage.add(PumpSync.PumpState.TemporaryBasal(dateUtil.now(), T.mins(durationInMinutes.toLong()).msecs(), percentRate.toDouble(), false, tbrType, 0L, 0L))
-            // Convert duration from minutes to hours
-            aapsLogger.debug(LTag.PUMP, "setTempBasalAbsolute: Setting temp basal $percentRate% for $durationInMinutes minutes (doLowTemp || doHighTemp)")
             val result = if (percentRate == 0 && durationInMinutes > 30) {
+                aapsLogger.debug(LTag.PUMP, "setTempBasalAbsolute: Setting temp basal $percentRate% for $durationInMinutes minutes (doLowTemp || doHighTemp)")
                 setTempBasalPercent(percentRate, durationInMinutes, enforceNew, tbrType)
             } else {
-                // use special APS temp basal call ... 100+/15min .... 100-/30min
+                // The special APS temp basal call runs a fixed time on the pump, not the asked one
+                val pumpMinutes = DanaRSPacketAPSBasalSetTemporaryBasal.durationMinutes(percentRate)
+                aapsLogger.debug(LTag.PUMP, "setTempBasalAbsolute: Setting temp basal $percentRate% for $pumpMinutes minutes, $durationInMinutes asked (doLowTemp || doHighTemp)")
                 setHighTempBasalPercent(percentRate)
             }
             if (!result.success) {

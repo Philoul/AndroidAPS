@@ -135,12 +135,13 @@ enum class NotificationId(
     // Sync — Nightscout
     NSCLIENT_VERSION_DOES_NOT_MATCH(NORMAL, SYNC),
     NSCLIENT_PAIRING_ORPHAN(NORMAL, SYNC),
+    // Once, after the update that made a master upload only: see SyncChangeNotice
+    NSCLIENT_SYNC_CHANGED(NORMAL, SYNC),
     OPEN_HUMANS_SIGNED_OUT(NORMAL, SYNC),
 
     // Sync — SMS
     INVALID_PHONE_NUMBER(IMPORTANT, SYNC),
     INVALID_MESSAGE_BODY(NORMAL, SYNC),
-    APPROACHING_DAILY_LIMIT(IMPORTANT, SYNC),
 
     // System
     TOAST_ALARM(URGENT, SYSTEM),

@@ -6,7 +6,6 @@ import app.aaps.core.interfaces.insulin.ConcentrationHelper
 import app.aaps.core.interfaces.notifications.NotificationManager
 import app.aaps.core.interfaces.plugin.ActivePlugin
 import app.aaps.core.interfaces.profile.Profile
-import app.aaps.core.interfaces.profile.ProfileStore
 import app.aaps.core.interfaces.profile.ProfileUtil
 import app.aaps.core.interfaces.pump.BolusProgressData
 import app.aaps.core.interfaces.pump.DetailedBolusInfo
@@ -113,7 +112,6 @@ class DanaRSServiceIntegrationTest : TestBase() {
     @Mock lateinit var notificationManager: NotificationManager
     @Mock lateinit var danaAlerts: DanaAlerts
     @Mock lateinit var decimalFormatter: DecimalFormatter
-    @Mock lateinit var profileStoreProvider: () -> ProfileStore
     @Mock lateinit var detailedBolusInfoStorage: DetailedBolusInfoStorage
     @Mock lateinit var temporaryBasalStorage: TemporaryBasalStorage
     @Mock lateinit var commandQueue: CommandQueue
@@ -181,7 +179,7 @@ class DanaRSServiceIntegrationTest : TestBase() {
         // Real instances
         bleEncryption = BleEncryption()
         emulatedPump = EmulatedDanaRs(aapsLogger, deviceName)
-        danaPump = DanaPump(aapsLogger, preferences, dateUtil, decimalFormatter, profileStoreProvider)
+        danaPump = DanaPump(aapsLogger, preferences, dateUtil, decimalFormatter)
 
         // Wire up message hash table for bolus notification packets
         val deliveryRatePacket = DanaRSPacketNotifyDeliveryRateDisplay(aapsLogger, ch, bolusProgressData, danaPump)
@@ -477,15 +475,34 @@ class DanaRSServiceIntegrationTest : TestBase() {
     fun `setUserSettings sends user options to emulator`() {
         connectAndHandshake()
 
-        danaPump.lcdOnTimeSec = 20
-        danaPump.backlightOnTimeSec = 15
-        danaPump.lowReservoirRate = 10
+        // As the user options screen saves them
+        danaPump.userOptionsToWrite = DanaPump.UserOptions(
+            timeDisplayType24 = true, buttonScrollOnOff = false, beepAndAlarm = 1, lcdOnTimeSec = 20, backlightOnTimeSec = 15,
+            units = DanaPump.UNITS_MGDL, shutdownHour = 0, lowReservoirRate = 10, autoLock = false
+        )
 
         val result = danaRSService.setUserSettings()
 
         assertThat(result.success).isTrue()
         assertThat(emulatedPump.pumpState.lcdOnTimeSec).isEqualTo(20)
         assertThat(emulatedPump.pumpState.backlightOnTimeSec).isEqualTo(15)
+    }
+
+    /**
+     * The write sends back the refill amount, which the screen does not show. A real Dana-i2's followed its reservoir
+     * (158 at 158.1 U, 103 at 103.2 U, 2026-12-02 to 12-04), so the one of the last read can be old by the time the
+     * user saves.
+     */
+    @Test
+    fun `a save sends the refill amount the pump has now and not the one of the last read`() {
+        connectAndHandshake()
+        danaPump.refillAmount = 158 // the last read, hours ago
+        emulatedPump.pumpState.refillAmount = 103
+
+        val result = danaRSService.setUserSettings()
+
+        assertThat(result.success).isTrue()
+        assertThat(emulatedPump.pumpState.refillAmount).isEqualTo(103)
     }
 
     // ========== loadEvents ==========

@@ -6,7 +6,8 @@ these requirements, or a requirement is marked as not possible for that pump, wi
 Each requirement has an id (D1, E1, S1, ...) so a review, a PR or a test can name it. **Must** is required. **Should**
 is expected; a driver that does not do it says why.
 
-How to build the emulator and the tests is in the skill `.claude/skills/pump-emulator-scenarios/SKILL.md`. This file
+How to build the emulator and the tests is in the skill `.claude/skills/pump-emulator-scenarios/SKILL.md`, and how to
+bring a driver that passed an older version of this file to it in `.claude/skills/pump-driver-v2/SKILL.md`. This file
 says what has to pass, not how.
 
 ## D. Driver rules (checked in review)
@@ -34,7 +35,9 @@ says what has to pass, not how.
   up on the link, the pump is removed from AAPS anyway, and the user is told that the pump was not reached, so they take
   it off: a pump that is only out of range still gives its basal. AAPS then counts nothing more from that pump: its
   temp basal and extended bolus end with the removal (`PumpSync.connectNewPump`), or a 0 U/h stop starts. The removal
-  does not depend on the screen that started it.
+  does not depend on the screen that started it. When the same pump is paired again, with no other pump in between,
+  AAPS counts again what it still runs: the history read puts it back. So the status read after it must end a temp basal
+  or extended bolus that the pump no longer runs, also when its history has no stop record for it.
 
 ## A. Pump alerts (checked in review)
 
@@ -107,7 +110,8 @@ A class `<Pump>ScenarioTest : AbstractPumpScenarioTest()` runs all of these. A s
 - **S6** Other lost answers: `aProfileWhoseAnswerIsLostIsKnown`, `anExtendedBolusWhoseAnswerIsLostIsKnown`,
   `anExtendedBolusCancelWhoseAnswerIsLostIsKnown`.
 - **S7** The driver itself: `aDriverReloadKeepsThePump`, `aPumpSwitchedAwayAndBackKeepsItsTempBasal`,
-  `aPumpOutOfRangeFailsCleanly`, `aDeadPumpCanBeRemoved` (D9).
+  `aPumpOutOfRangeFailsCleanly`, `aDeadPumpCanBeRemoved` (D9), `aPumpPairedAgainKeepsWhatItRuns` (a pump that can be
+  paired again after its unpair).
 - **S8** What happens on the pump: `aSuspendOnThePumpIsRecorded`, `aBolusGivenOnThePumpIsImported`,
   `aBolusWithThePumpClockOffIsStoredAtItsTime`.
 - **S9** Alarms: `anOcclusionRaisesAnAlarm`, `anEmptyReservoirRaisesAnAlarm` (an alarm the user hears: an URGENT card
@@ -163,7 +167,9 @@ again for what a change touches. The result goes in the PR, with the date and th
   temp basal of it.
 - **R14** A pump alarm the pump can raise without harm (for example one of its reminders) rings in AAPS with its alarm
   screen. One tap on a length (15 min or 30 min, also 1 h when it is not critical) silences it and closes the screen;
-  the card stays, without sound. The alert's action, on the alarm screen or on the card, clears it on the pump.
+  the card stays, without sound. The alert's action, on the alarm screen or on the card, clears it on the pump. An
+  alarm that is an event (the user's answer ends it) has no lengths: "Mute for 5 minutes" quiets it and brings it back
+  in 5 minutes, and "Silence alarm" ends it in AAPS.
 
 ## C. CI and coverage
 
@@ -184,21 +190,38 @@ A requirement left out silently counts as not passed.
 
 Known exceptions in drivers that are in the tree now:
 
-- **Every driver but Carelevo and the Dana drivers, A1-A10 and T4:** they still raise alarms on their own. They move to
-  `Alerts` one at a time, each with a real-pump test (`PUMP_DESIGN.md`, section 4).
-- **Every driver but Carelevo, Dana RS and the virtual pump, K1-K3:** Android only. Each moves when it is next reworked.
+- **Every driver but Carelevo, the Dana drivers and Diaconn G8, A1-A10 and T4:** they still raise alarms on their own.
+  They move to `Alerts` one at a time, each with a real-pump test (`PUMP_DESIGN.md`, section 4).
+- **Every driver but Carelevo, Dana RS, Diaconn G8 and the virtual pump, K1-K3:** Android only. Each moves when it is
+  next reworked.
+- **Diaconn G8, K2 and K3:** its code, its emulator, its history database and its cloud client are shared code since
+  2026-12-07, and iOS registers it (`DiaconnIosRegistration`), but it has not run with a real pump on an iPhone, and
+  its cloud client (`DiaconnHttpCloud`, Ktor, the same on every platform) has not reached the real Diaconn cloud from
+  one. On the iOS simulator, the iOS CI opens its history database (`DiaconnHistoryIosBindingsTest`) and runs its 31
+  shared tests (alert kinds, log ranges, amounts, the pump log helpers, the cloud client); the others use Mockito or a
+  JVM reference and run on the JVM only.
 - **DanaR, DanaR Korean and DanaR v2, K1-K3:** they talk over classic Bluetooth (2.0), which an iPhone cannot reach, so
   they stay Android only. `:pump:dana:common`, which they share with Dana RS, is shared code since 2026-12-02 (its
-  history database since 2026-12-03), and so are the Dana RS emulator and the Dana RS driver. Only Android registers
-  Dana RS so far: iOS needs its ports first (the Bluetooth check before pairing, and the iOS file of the history
-  database).
+  history database since 2026-12-03), and so are the Dana RS emulator and the Dana RS driver. iOS registers Dana RS
+  since 2026-12-04, with its own Bluetooth check before pairing and its own file for the history database; it was not
+  run with a real pump on an iPhone yet.
 - **Every Dana driver, A4 and A5 for the pump's alarms:** AAPS reacts only to what the pump sends, and the user
   confirms an alarm on the pump (decided 2026-12-01). The pump does not say which alarms it still holds, and AAPS
   cannot confirm one, so a pump alarm is an event the user's answer ends, with no action. The states in the pump's
   status (bolus block, a large time difference, the daily limit near) are conditions and keep their time over a
   restart.
+- **Diaconn G8, A4 and A5 for the pump's reports:** the reports (injection blocked, battery, insulin lack) are
+  messages; the pump does not say which alarms it still holds, and AAPS has no command to answer one on the pump. So a
+  report is an event the user's answer ends, with no action. A large time difference and the daily limit near are
+  conditions and keep their time over a restart. The meaning of a report's grade and process fields comes from the
+  driver's old parser and was not checked on a real G8: a report counts as stopped insulin (critical) when the pump
+  says it stopped or the grade is critical (`DiaconnAlertKind.effectOf`).
+- **Diaconn G8, R14:** run on the emulator (`DiaconnUiTest.aPumpAlarmIsAnsweredOrMuted`); a real G8 sends a report
+  only when its reservoir or battery is low or the insulin is blocked. Not checked on a real G8 yet.
 - **Carelevo, R14:** not run yet; the patch raised no alarm since the move to `Alerts`.
-- **Dana, R14:** not run yet.
+- **Dana, R14:** run on the emulator, not on a real pump (decided 2026-12-04): an alarm that does no harm is hard to
+  make on a Dana-i, and the AAPS side is the same (`DanaRSUiTest.aPumpAlarmRingsAndIsMutedOrAnswered`). When a real
+  Dana-i sends an alarm, at once or only at the next connection, is still not known.
 
 - **Omnipod Eros, D2:** the activation wizard calls the pod directly for "Initialize Pod" and "Insert Cannula", not
   through the queue. Left as it is until someone can test the change on an Eros pod with a RileyLink. The Dash and
