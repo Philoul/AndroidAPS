@@ -8,7 +8,9 @@ import app.aaps.core.interfaces.utils.DecimalFormatter
 import app.aaps.core.keys.interfaces.TextRef
 import app.aaps.core.ui.CoreUiStrings
 import app.aaps.ui.UiStrings
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.math.roundToInt
 
 /**
@@ -19,6 +21,7 @@ import kotlin.math.roundToInt
  * PROOF OF CONCEPT. The files hold health data. They are saved where the user keeps the other AAPS
  * exports, and are not sent anywhere.
  */
+@SingleIn(AppScope::class)
 @Inject
 class FoodCsv(
     private val rh: TextResolver,
