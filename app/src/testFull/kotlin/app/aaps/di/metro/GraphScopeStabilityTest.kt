@@ -149,7 +149,6 @@ class GraphScopeStabilityTest {
             "fabricPrivacy",
             "fabricPrivacyImpl",
             "fileListProvider",
-            "foodCatalogs",
             "glucoseStatusCalculatorAutoIsf",
             "glucoseStatusCalculatorSMB",
             "glucoseStatusProvider",
@@ -257,6 +256,8 @@ class GraphScopeStabilityTest {
             "contributedNotNsClientPlugins",
             "contributedPlugins",
             "contributedPumpDriverPlugins",
+            // A new set with a new PocFoodCatalog on each read: the POC food library has no state of its own.
+            "foodCatalogs",
             "permissionProviders",
             "processLifecycleListener",
             "profileStore",
