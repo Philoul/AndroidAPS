@@ -22,5 +22,6 @@ internal fun ArgType.isSetIn(params: NfcParams): Boolean = when (this) {
     ArgType.SCENE_ID                                     -> !params.sceneId.isNullOrBlank()
     ArgType.FOOD_ITEM                                    -> params.foodKind != null && !params.foodId.isNullOrBlank()
     ArgType.FOOD_TARGET                                  -> params.foodTarget != null
+    ArgType.SMB_STATE                                    -> params.smb != null
     ArgType.MEAL_CHECK, ArgType.BOLUS_WIZARD_OPTIONS, ArgType.NONE -> true
 }

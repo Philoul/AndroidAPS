@@ -78,6 +78,11 @@ data class NfcParams(
     val foodName: String? = null,
     /** Food command: send the item as a carbs entry or to the bolus wizard. */
     val foodTarget: FoodSendTarget? = null,
+    /**
+     * SMB command: turn SMB on (true) or off (false). Nullable, not defaulted: a command that lost this value is
+     * refused, it never turns SMB on or off by a value that no one chose.
+     */
+    val smb: Boolean? = null,
     /** Bolus only: also start an Eating Soon temporary target. */
     val isMeal: Boolean = false,
 
