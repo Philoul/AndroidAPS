@@ -24,6 +24,7 @@ fun NSFood.toFood(): FD =
         note = note?.ifBlank { null },
         fiber = fiber,
         sugars = sugars,
+        favorite = favorite,
         ids = IDs(nightscoutId = identifier)
     )
 
@@ -46,5 +47,6 @@ fun FD.toNSFood(): NSFood =
         note = note,
         fiber = fiber,
         sugars = sugars,
+        favorite = favorite,
         identifier = ids.nightscoutId,
     )

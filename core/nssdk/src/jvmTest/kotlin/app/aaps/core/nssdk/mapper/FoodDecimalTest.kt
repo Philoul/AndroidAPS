@@ -96,6 +96,23 @@ class FoodDecimalTest {
     }
 
     @Test
+    fun `the star is uploaded only when the food has one, and comes back`() {
+        assertThat(upload(food(carbs = 12.0))).doesNotContain("favorite")
+
+        val json = upload(food(carbs = 12.0).copy(favorite = true))
+
+        assertThat(json).contains("\"favorite\":true")
+        assertThat(requireNotNull(json.toNSFood()).favorite).isTrue()
+    }
+
+    @Test
+    fun `a food without the star field is not a favorite`() {
+        val json = """{"type":"food","name":"Apple","portion":100.0,"carbs":12}"""
+
+        assertThat(requireNotNull(json.toNSFood()).favorite).isFalse()
+    }
+
+    @Test
     fun `a decimal in a list does not lose the other foods`() {
         val json = """
             [{"type":"food","name":"Apple","portion":100.0,"carbs":12,"unit":"g"},

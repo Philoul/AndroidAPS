@@ -47,7 +47,8 @@ internal fun RemoteFood.toNSFood(): NSFood? {
                 sugars = sugars,
                 barcode = barcode,
                 note = note,
-                image = image
+                image = image,
+                favorite = favorite == true
             )
 
         else   -> return null
@@ -76,6 +77,8 @@ internal fun NSFood.toFoodChanges(): JsonObject = buildJsonObject {
     put("barcode", barcode)
     put("note", note)
     put("image", image)
+    // Always sent, so a change can remove the star.
+    put("favorite", favorite)
 }
 
 internal fun NSFood.toRemoteFood(): RemoteFood =
@@ -103,5 +106,6 @@ internal fun NSFood.toRemoteFood(): RemoteFood =
         sugars = sugars,
         barcode = barcode,
         note = note,
-        image = image
+        image = image,
+        favorite = favorite.takeIf { it }
     )

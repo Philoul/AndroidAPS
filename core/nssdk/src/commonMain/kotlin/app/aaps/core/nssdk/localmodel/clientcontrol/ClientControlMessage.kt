@@ -307,7 +307,8 @@ data class BatchActionDto(
     val foodSugars: Double? = null,
     val foodBarcode: String? = null,
     val foodNote: String? = null,
-    val foodImage: String? = null
+    val foodImage: String? = null,
+    val foodFavorite: Boolean? = null
 ) {
 
     companion object {

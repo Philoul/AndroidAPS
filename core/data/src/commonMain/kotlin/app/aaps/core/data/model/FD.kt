@@ -26,7 +26,8 @@ data class FD(
     var image: String? = null, // web address (URL) of the picture of the product, from Open Food Facts
     var note: String? = null, // free text written by the user
     var fiber: Double? = null, // in grams, as written on the package
-    var sugars: Double? = null // in grams, as written on the package. They are a part of the carbs
+    var sugars: Double? = null, // in grams, as written on the package. They are a part of the carbs
+    var favorite: Boolean = false // marked with a star by the user, to find the food quickly
 
 ) : HasIDs {
 
@@ -46,6 +47,7 @@ data class FD(
         if (note != other.note) return false
         if (fiber != other.fiber) return false
         if (sugars != other.sugars) return false
+        if (favorite != other.favorite) return false
         return unit == other.unit
     }
 

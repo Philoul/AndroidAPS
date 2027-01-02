@@ -42,7 +42,8 @@ internal class FoodExtensionTest {
             image = "food_3017620422003.jpg",
             note = "home recipe",
             fiber = 1.4,
-            sugars = 8.1
+            sugars = 8.1,
+            favorite = true
         )
 
     private fun sampleEntity(): Food =
@@ -75,7 +76,8 @@ internal class FoodExtensionTest {
             image = "food_3017620422003.jpg",
             note = "green ones only",
             fiber = 2.4,
-            sugars = 10.4
+            sugars = 10.4,
+            favorite = true
         )
 
     @Test
@@ -102,6 +104,7 @@ internal class FoodExtensionTest {
         assertEquals(600.0, back.energy)
         assertEquals("ml", back.unit)
         assertEquals(40, back.gi)
+        assertTrue(back.favorite)
 
         // Nested IDs round-trips too.
         assertEquals("nsSys", back.ids.nightscoutSystemId)
@@ -140,6 +143,7 @@ internal class FoodExtensionTest {
         assertEquals("green ones only", back.note)
         assertEquals(2.4, back.fiber)
         assertEquals(10.4, back.sugars)
+        assertTrue(back.favorite)
 
         assertEquals("eSys", back.interfaceIDs.nightscoutSystemId)
         assertEquals("eId", back.interfaceIDs.nightscoutId)

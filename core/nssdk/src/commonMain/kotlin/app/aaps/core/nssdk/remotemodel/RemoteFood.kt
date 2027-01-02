@@ -42,6 +42,8 @@ internal data class RemoteFood(
     @SerialName("barcode") val barcode: String? = null,
     @SerialName("note") val note: String? = null,
     @SerialName("image") val image: String? = null,
+    // Only written when true, so a food without a star looks as before. Absent means false.
+    @SerialName("favorite") val favorite: Boolean? = null,
     @SerialName("identifier")
     val identifier: String?,       // string Main addressing, required field that identifies document in the collection. The client should not create the identifier, the server automatically assigns it when the document is inserted.
     @SerialName("isValid")

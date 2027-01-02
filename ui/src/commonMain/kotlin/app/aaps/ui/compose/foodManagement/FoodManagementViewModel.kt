@@ -235,6 +235,7 @@ class FoodManagementViewModel(
             image = state.editorFood?.image,
             fiber = state.editorFood?.fiber,
             sugars = state.editorFood?.sugars,
+            favorite = state.editorFood?.favorite == true,
         )
         val label = rh.gs(if (edited != null) CoreUiStrings.edit_food else CoreUiStrings.add_food)
         _uiState.update { it.copy(isSaving = true) }

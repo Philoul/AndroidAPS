@@ -25,6 +25,7 @@ fun Food.fromDb(): FD =
         note = this.note,
         fiber = this.fiber,
         sugars = this.sugars,
+        favorite = this.favorite,
         ids = this.interfaceIDs.fromDb()
     )
 
@@ -50,5 +51,6 @@ fun FD.toDb(): Food =
         note = this.note,
         fiber = this.fiber,
         sugars = this.sugars,
+        favorite = this.favorite,
         interfaceIDs_backing = this.ids.toDb()
     )

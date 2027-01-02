@@ -415,6 +415,16 @@ private val migration36to37 = object : Migration(36, 37) {
     }
 }
 
+/**
+ * Foods: new column `favorite`, the star that the user puts on a food to find it quickly. It is 0 on the
+ * old rows, because no food has a star yet. Adding a column does not need a rebuild of the table.
+ */
+private val migration37to38 = object : Migration(37, 38) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `$TABLE_FOODS` ADD COLUMN `favorite` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 /** Every migration, in order. Passed to the Room builder by each platform. */
 internal val databaseMigrations: Array<Migration> = arrayOf(
     migration22to23,
@@ -432,4 +442,5 @@ internal val databaseMigrations: Array<Migration> = arrayOf(
     migration34to35,
     migration35to36,
     migration36to37,
+    migration37to38,
 )

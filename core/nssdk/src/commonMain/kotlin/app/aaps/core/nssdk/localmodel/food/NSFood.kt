@@ -33,5 +33,6 @@ data class NSFood(
     var sugars: Double? = null, // in grams
     var barcode: String? = null, // barcode of the product
     var note: String? = null, // free text written by the user
-    var image: String? = null // web address (URL) of the picture of the product
+    var image: String? = null, // web address (URL) of the picture of the product
+    var favorite: Boolean = false // marked with a star by the user
 )

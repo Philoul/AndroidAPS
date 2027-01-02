@@ -202,6 +202,19 @@ class SyncNsFoodTransactionTest {
         assertThat(existing.sugars).isEqualTo(10.4)
     }
 
+    @Test
+    fun `the star comes from Nightscout like the other fields`() = runTest {
+        val existing = createFood(id = 1, nsId = "ns-123", name = "Apple", carbs = 15.0)
+        whenever(foodDao.findByNSId("ns-123")).thenReturn(existing)
+
+        // Another phone marked the food: the change is written.
+        val starred = SyncNsFoodTransaction(listOf(createFood(id = 0, nsId = "ns-123", name = "Apple", carbs = 15.0).apply { favorite = true }))
+        starred.database = database
+        assertThat(starred.run().updated).hasSize(1)
+        verify(foodDao).updateExistingEntry(existing)
+        assertThat(existing.favorite).isTrue()
+    }
+
     private fun createFood(
         id: Long,
         nsId: String?,

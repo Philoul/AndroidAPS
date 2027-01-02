@@ -211,9 +211,9 @@ sealed interface BatchAction {
      * replace the stored ones. The master keeps the fields that the screen does not show (the glycemic index).
      *
      * The values keep their decimals (14.8 g). [barcode], [note], [fiber], [sugars] and [image] are null when the food
-     * has none.
-     * [newFieldsKnown] is false when the sender is an older client that does not know these five fields: the master
-     * then keeps its own values of them.
+     * has none. [favorite] is true when the food has a star.
+     * [newFieldsKnown] is false when the sender is an older client that does not know these six fields: the master
+     * then keeps its own values of them, so an older client cannot remove a star.
      */
     data class FoodSave(
         val food: Remove.Ref?,
@@ -231,6 +231,7 @@ sealed interface BatchAction {
         val fiber: Double? = null,
         val sugars: Double? = null,
         val image: String? = null,
+        val favorite: Boolean = false,
         val newFieldsKnown: Boolean = true
     ) : BatchAction
 }

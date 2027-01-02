@@ -89,7 +89,8 @@ internal fun BatchAction.toDto(): BatchActionDto = when (this) {
         foodName = name, foodCategory = category, foodSubCategory = subCategory, portion = portion, unit = unit,
         carbs = carbs.roundToInt(), fat = fat?.roundToInt(), protein = protein?.roundToInt(), energy = energy?.roundToInt(),
         foodCarbs = carbs, foodFat = fat, foodProtein = protein, foodEnergy = energy,
-        foodFiber = fiber, foodSugars = sugars, foodBarcode = barcode, foodNote = note, foodImage = image
+        foodFiber = fiber, foodSugars = sugars, foodBarcode = barcode, foodNote = note, foodImage = image,
+        foodFavorite = favorite
     )
 }
 
@@ -158,7 +159,7 @@ internal fun BatchActionDto.toDomain(): BatchAction? = when (type) {
             carbs = foodCarbs ?: carbs.toDouble(), fat = foodFat ?: fat?.toDouble(), protein = foodProtein ?: protein?.toDouble(),
             energy = foodEnergy ?: energy?.toDouble(),
             barcode = foodBarcode, note = foodNote, fiber = foodFiber, sugars = foodSugars, image = foodImage,
-            newFieldsKnown = foodCarbs != null
+            favorite = foodFavorite == true, newFieldsKnown = foodCarbs != null
         )
     }
 
