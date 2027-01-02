@@ -225,10 +225,10 @@ class FoodManagementViewModel(
             subCategory = state.editorSubCategory.trim().ifBlank { null },
             portion = FoodValues.parse(state.editorPortion) ?: 0.0,
             unit = state.editorUnit.trim().ifBlank { "g" },
-            carbs = FoodValues.parse(state.editorCarbs) ?: 0.0,
-            fat = FoodValues.parse(state.editorFat),
-            protein = FoodValues.parse(state.editorProtein),
-            energy = FoodValues.parse(state.editorEnergy),
+            carbs = keptOrTyped(state.editorCarbs, edited?.carbs) ?: 0.0,
+            fat = keptOrTyped(state.editorFat, edited?.fat),
+            protein = keptOrTyped(state.editorProtein, edited?.protein),
+            energy = keptOrTyped(state.editorEnergy, edited?.energy),
             note = state.editorNote.trim().ifBlank { null },
             // Not in the editor: kept as they are, so editing a food does not lose them.
             barcode = state.editorFood?.barcode,
@@ -257,6 +257,15 @@ class FoodManagementViewModel(
             }
         }
     }
+
+    /**
+     * The value to save for one field of the editor. The editor shows one decimal, but the food keeps all of them
+     * (14.84 g from Open Food Facts). A field that still shows the stored value keeps the stored value, so opening
+     * and saving a food does not change it. A field that the user changed gives the value typed, with all its
+     * decimals.
+     */
+    private fun keptOrTyped(text: String, stored: Double?): Double? =
+        if (stored != null && text == FoodValues.format(stored)) stored else FoodValues.parse(text)
 
     /** Ask the master to remove the food in the editor. It describes the removal, and the user confirms it. */
     fun deleteAndCloseEditor() {

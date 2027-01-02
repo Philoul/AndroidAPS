@@ -340,6 +340,64 @@ internal class FoodManagementViewModelTest {
         assertThat(save.newFieldsKnown).isTrue()
     }
 
+    // The editor shows one decimal. A save must not round the values of the fields that the user did not change.
+
+    private val openFoodFactsBar = FD(
+        id = 8, name = "Cereal bar", portion = 100.0, carbs = 14.84, fat = 0.04, protein = 6.25, energy = 2252.4,
+        ids = IDs(nightscoutId = "b1")
+    )
+
+    private fun saveAfter(change: () -> Unit): BatchAction.FoodSave = runBlocking {
+        whenever(batchExecutor.prepare(any(), eq(Sources.Food), any())).thenReturn(ActionProgress.Prepared(id = 7))
+        whenever(batchExecutor.commit(eq(7L), eq(Sources.Food), any(), any())).thenReturn(ActionProgress.Applied)
+        build(client = false)
+        runPending()
+        sut.openEditor(openFoodFactsBar)
+        change()
+
+        sut.saveFood()
+        runPending()
+
+        val captor = argumentCaptor<List<BatchAction>>()
+        verify(batchExecutor).prepare(captor.capture(), eq(Sources.Food), eq("Edit Food"))
+        captor.firstValue.single() as BatchAction.FoodSave
+    }
+
+    @Test
+    fun `a save with no change keeps all the decimals of the food`() {
+        val save = saveAfter { }
+
+        assertThat(sut.uiState.value.editorCarbs).isEqualTo("14.8")
+        assertThat(save.carbs).isEqualTo(14.84)
+        assertThat(save.fat).isEqualTo(0.04)
+        assertThat(save.protein).isEqualTo(6.25)
+        assertThat(save.energy).isEqualTo(2252.4)
+    }
+
+    @Test
+    fun `a changed field gets the value typed, the other fields keep their decimals`() {
+        val save = saveAfter { sut.updateEditorCarbs("15") }
+
+        assertThat(save.carbs).isEqualTo(15.0)
+        assertThat(save.fat).isEqualTo(0.04)
+        assertThat(save.protein).isEqualTo(6.25)
+    }
+
+    @Test
+    fun `a field that the user empties has no value`() {
+        val save = saveAfter { sut.updateEditorProtein("") }
+
+        assertThat(save.protein).isNull()
+        assertThat(save.carbs).isEqualTo(14.84)
+    }
+
+    @Test
+    fun `a value typed with more decimals than the editor shows is saved as typed`() {
+        val save = saveAfter { sut.updateEditorCarbs("14.86") }
+
+        assertThat(save.carbs).isEqualTo(14.86)
+    }
+
     @Test
     fun `the wizard gets whole grams`() {
         assertThat(FoodValues.wizardCarbs(14.5)).isEqualTo(15)
